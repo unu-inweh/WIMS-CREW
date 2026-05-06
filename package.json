@@ -1,0 +1,7 @@
+{
+  "dependencies": {
+    "@sgratzl/chartjs-chart-boxplot": "^4.1.2",
+    "chart.js": "^4.2.1",
+    "chartjs-plugin-zoom": "^2.0.1"
+  }
+}

@@ -1,0 +1,64 @@
+{% load static %}
+<div class="tab-box" id="tab-map" style="display: block">
+    <div id='map' style='height:500px; width:100%'></div>
+    
+    <div id="modalPopup" class="modal" style="overflow-y: auto;">
+
+      <div class="modal-content" style="min-height:100vh">
+        <div class="modal-top-area">
+
+            <div class="top-right">
+              <div class="top-result-box">
+                <label>Station Name:</label>
+                <p id="stationName"></p>                    
+              </div>
+              <div class="top-result-box">
+                <label>Station Number:</label>
+                <p id="stationNumber"></p>
+              </div>
+              <div class="top-result-box">
+                <label>Longitude:</label>
+                <p id="stationLongitude"></p>
+              </div>
+              <div class="top-result-box">
+                <label>Latitude:</label>
+                <p id="stationLatitude"></p>
+              </div> 
+            </div>
+            <div>     
+            <span class="close" id="closeBtn">&times;</span></div>
+   
+        </div>
+        <div class="modal-inner">
+          <div class="modal-sidebar">
+            <div class="sidebar-head">
+              <h2 id="heading-modal-charts"></h2>
+            </div>
+            <div class="list-box">
+              <ul>
+                <li class="active"><a href="#" data-rel="tab-time-series-graph" onclick="destroyChartTimeSeries();clickTimeSeriesGraph()">Time Series explorer</a></li>
+                <li><a href="#" data-rel="tab-monthly-data-summary" onclick="getMonthlyDataSummary('None');">Monthly data summary</a></li>
+                <li><a href="#" data-rel="tab-monthly-mean-statistical-analysis-graph" onclick="destroyChartMonthlyMean();getMonthlyMeanGraph(stationNumber,'None');document.getElementById('year-dropdown-monthly-mean').innerHTML='';">Monthly mean statistical analysis</a></li>
+              </ul>
+            </div>
+  
+            <!-- <div class="sidebar-action">
+              <a class="modal-sidebar-btn" href="#">Data download</a>
+            </div> -->
+            </div>
+            <div class="modal-content-area">
+                <div class="loading">
+                <img src="{% static 'img/loader.gif' %}"  />
+                </div>
+                {% include '_tab-time-series-graph.html'%}
+                {% include '_tab-period-record-summary.html'%}
+                {% include '_tab-quality-gap-summary.html'%}
+                {% include '_tab-monthly-data-summary.html'%}
+                {% include '_tab-yearly-data-summary.html'%}
+                {% include '_tab-monthly-mean-statistical-analysis-graph.html'%}
+                {% include '_tab-difference-mean-analysis.html'%}          
+            </div>     
+        </div>
+      </div>            
+    </div>
+  </div>

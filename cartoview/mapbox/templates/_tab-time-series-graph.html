@@ -1,0 +1,90 @@
+
+{% load static %}
+
+<link rel="stylesheet" href="{% static './css/stylesheet.css' %}"/>
+<div class="list-tab-box" id="tab-time-series-graph" style="display: block;">
+  <div class="modal-content-header">
+    <div class="tab">
+      <button id="time-series-tab" class="tablinks" onclick="openTimeSeries()">Chart</button>
+      <button id="tabular-data-tab" class="tablinks" onclick="openTabularData()">Tabular Data</button>
+    </div>
+    <div class="modal-content-btn-container">
+      <div class="btn-left-container">
+        <button id="sevendays" onclick="getTimeSeries('7')">7d</button>
+        <button id="onemonth" onclick="getTimeSeries('30')">1m</button>
+        <button id="sixmonths" onclick="getTimeSeries('183')">6m</button>
+        <button id="oneyear" onclick="getTimeSeries('365')">1y</button>
+        <button id="infinity" onclick="getTimeSeries('infinity')">∞</button>
+      </div>
+      <div class="btn-center-container">
+        <p>Daily totals</p>
+      </div>
+      <div class="btn-right-container">
+        <div class="date form-group">
+          <label>Start Date</label>
+          <input type="date" id="dateStartPicker"  onchange="getTimeSeries('daterange')">
+        </div>
+        <div class="date form-group">
+          <label>End Date</label>
+          <input type="date" id="dateEndPicker"  onchange="getTimeSeries('daterange')">
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <div class="tab-box-timeseries" id="tab-time-series-table">
+    <table>
+      <thead>
+      <tr>
+        <th>
+          Index No.
+        </th>
+        <th>
+          Station Name
+        </th>
+        <th>
+          Date
+        </th>
+        <th>
+          Hour
+        </th>
+        <th>
+          Value
+        </th>
+        <th>
+          Parameter Type
+        </th>
+        <th>
+          Estimated
+        </th>
+        <th>
+          Unit
+        </th>
+        <th>
+          Sample ID
+        </th>
+        <th>
+          Lab ID
+        </th>
+        <th>
+          Chemical Name
+        </th>
+        <th>
+          Screen ID
+        </th>
+        <th>
+          Remarks
+        </th>
+      </tr>
+      </thead>
+      <tbody id="timeSeriesDataTable">
+      <!--here is the station data table-->
+      </tbody>
+    </table>
+    <div class="pagination-container">
+      <div class="pagination-for-time-series-table">
+      </div>
+    </div>
+  </div>
+  <canvas id="chartTimeSeries"></canvas>
+</div>

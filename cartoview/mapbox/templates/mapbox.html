@@ -1,0 +1,171 @@
+{% extends "app_manager/app_install_base.html" %}
+{% load bootstrap_tags staticfiles cartoview_tags base_tags %}
+{% load i18n %}
+
+{% block title %} {{ block.super }} - {% trans "Mapbox" %} {% endblock %}
+
+{% block body_class %}appinstances appinstances-list explore{% endblock %}
+{% block head %}
+    {{ block.super }}
+
+    <!--Links to include Mapbox-->
+    <link href="https://api.mapbox.com/mapbox-gl-js/v2.13.0/mapbox-gl.css" rel="stylesheet">
+    <script src="https://api.mapbox.com/mapbox-gl-js/v2.13.0/mapbox-gl.js"></script>
+    
+     <!--Link to include Chart JS-->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!--link to include jquery-->
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.1/jquery.min.js"></script>
+
+    <!--Links to include zoom option in Chart JS-->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/hammer.js/2.0.8/hammer.min.js" integrity="sha512-UXumZrZNiOwnTcZSHLOfcTs0aos2MzBWHXOHOuB0J/R44QB0dwY5JgfbvljXcklVf65Gc4El6RjZ+lnwd2az2g==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-zoom/2.0.1/chartjs-plugin-zoom.min.js" integrity="sha512-wUYbRPLV5zs6IqvWd88HIqZU/b8TBx+I8LEioQ/UC0t5EMCLApqhIAnUg7EsAzdbhhdgW07TqYDdH3QEXRcPOQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+    <!--Link to include Box plot Chart JS-->
+    <script type="text/javascript" src="https://unpkg.com/@sgratzl/chartjs-chart-boxplot@3.6.0/build/index.umd.min.js"></script>
+
+    <!--Custom style sheet link-->
+    <link rel="stylesheet" href="{% static './css/stylesheet.css' %}"/>
+
+    
+
+	
+
+    
+{% endblock %}
+{% block body %}
+    <div class="container">
+      <div class="page-header">
+        <a href="{% url 'mapbox_station_upload_file_view' %}" class="btn btn-primary pull-right" style="margin-left:10px;" target="_self"> Upload Stations CSV </a>
+        <a href="{% url 'mapbox_time_series_upload_file' %}" class="btn btn-primary pull-right" target="_self">Upload Data </a>
+      
+    
+      <h2 class="page-title">Time Series</h2>
+    </div>
+    </div>
+    <div class="my-container">
+     
+      <div class="sidearea">
+        <div class="filters">
+          <h2 style="font-size: medium;">Filters</h2>
+          <div class="filter-top">
+            <label for="parameter-dropdown">Parameter Type:</label>
+            <select id="parameter-dropdown">
+              <option value="null">Please Select a Parameter</option>
+                {% for data in time_series %}
+                    <option value="{{ data.station_type }}">{{ data.station_type }}</option>
+                {% endfor %}
+            </select>
+    
+            <label for="station-name-dropdown">Station Name:</label>
+
+            <div>
+              <select class="selectpicker" multiple="multiple" aria-label="Default select example" data-live-search="true" id="station-name-dropdown" data-actions-box="true">
+                {% for station in stations %}
+                <option value="{{ station.number }}" name="select[]" selected> {{ station.name }} </option>
+                {% endfor %}
+              </select>
+            </div>
+              
+          </div>
+          
+          <button id="compare-stations" class="btn btn-primary" onclick="compareStations();">Compare</button><!--it is getting an array of values of selected stations-->
+    
+        </div>
+      </div>
+      <div class="tabs-container">
+        <div class="tab-teaser">
+          <div class="tab-menu">
+            <ul>
+              <li><a href="#" class="active" data-rel="tab-map"><i class="fa fa-globe"></i> Map</a></li>
+              <li><a href="#" data-rel="tab-station-table" class="" ><i class="fa fa-table"></i> Table</a></li>
+            </ul>
+          </div>
+
+          <div class="tab-main-box">
+            {% include '_tab-map.html' %}
+            {% include '_tab-station-table.html' %}
+            <br>
+            <br>
+            <div style="position: relative;">
+              <div class="loading-station">
+                <img src="/static/img/loader.gif">
+                </div>
+              <canvas id="compareStationsCanvas" width="600" height="250"></canvas>
+            </div>
+          </div>
+        </div>
+              
+      </div>
+    </div>
+	{% endblock %}
+	{% block extra_script %}
+	
+  <!--javascript variables to send-->
+  <script>
+        function disableCompareButton() {
+          const stationNameDropdown = document.getElementById("station-name-dropdown");
+          const compareButton = document.getElementById("compare-stations");
+          let anyOptionSelected = false;
+
+          for (let i = 0; i < stationNameDropdown.options.length; i++) {
+            if (stationNameDropdown.options[i].selected) {
+              anyOptionSelected = true;
+              break;
+            }
+          }
+          compareButton.disabled = !anyOptionSelected;
+        }
+        disableCompareButton();
+        document.getElementById("station-name-dropdown").addEventListener("change", disableCompareButton);
+        
+		var points = {{points_json | safe}};
+        var stationData = {{ points_json | safe }};
+		var csrfmiddlewaretoken='{{ csrf_token }}';	
+		mapbox_access_token='{{mapbox_access_token}}';
+		var stations_count_safe='{{ stationsCount|safe }}';
+
+        $("#parameter-dropdown").on("change", function() {
+
+        document.getElementById('heading-modal-charts').innerHTML = $(this).val()
+
+        const selectedStation = $(this).val();
+
+        $.ajax({
+            url: `/mapbox/mapbox-view?station_type=${selectedStation}`,
+            method: "GET",
+            dataType: "json",
+            success: function(response) {
+                $(".marker").remove();
+
+                var updatedPoints = response.station_points;
+                var updatedStations = response.stations;
+                var updatedStationCount = response.stations_count;
+
+                mapStationPoints(updatedPoints);
+                stationsTable(updatedStations,updatedStationCount);
+
+                $("#station-name-dropdown").empty();
+                $("#station-name-dropdown").append('<option value="" disabled>Select Station</option>');
+                updatedStations.forEach(station => {
+                    const option = `<option value="${station.number}" name="select[]" selected>${station.name}</option>`;
+                    $("#station-name-dropdown").append(option);
+                });
+                $('#station-name-dropdown').selectpicker('refresh');
+                disableCompareButton();
+
+            },
+            error: function(error) {
+                console.error('Error fetching station data:', error);
+            }
+        });
+    });
+
+	</script>
+
+  <!--Javascript script link-->
+	<script src="{% static './js/script.js' %}"></script>
+
+{% endblock %}
+

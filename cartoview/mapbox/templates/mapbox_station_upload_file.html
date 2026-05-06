@@ -1,0 +1,95 @@
+{% extends "app_manager/app_install_base.html" %}
+{% load bootstrap_tags staticfiles cartoview_tags base_tags %}
+{% load i18n %}
+
+{% block title %} {{ block.super }} - {% trans "Mapbox" %} {% endblock %}
+
+{% block body_class %}appinstances appinstances-list explore{% endblock %}
+{% block head %}
+    {{ block.super }}
+
+    <style>
+        .upload-form{
+            margin-top: 50px;
+        }
+        .notification {
+            display: none;
+            font-size: 16px;
+            font-weight: bold;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            width: fit-content;
+        }
+        .success {
+            border: 1px solid #4CAF50;
+            /* border-color: #4CAF50; */
+            color: #4CAF50;
+        }
+        .error {
+            border: 1px solid #f44336;
+            color: #f44336;
+        }
+        .station-upload-btn{
+            display: flex;
+            flex-direction: row;
+        }
+        .station-upload-loader{
+            margin-left: 250px;
+            display: none;
+        }
+        .mapbox-upload-form p{
+            margin-bottom: 0; 
+        }
+
+    </style>
+
+{% endblock %}
+{% block body %}
+
+    <form method="post" enctype="multipart/form-data" class="mapbox-upload-form">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <p style="color:grey;font-size:small;margin-bottom: 10px;">File must be in .csv format</p>
+        <div type="submit" class="station-upload-btn">
+            <button class="btn btn-primary"> Upload </button>
+            <div class="station-upload-loader"><img src="{% static 'img/loader.gif' %}" width="20" height="20" /></div>
+        </div>
+    </form>
+
+    <div id="notification"></div>
+
+    <script>
+        const form = document.querySelector('.mapbox-upload-form');
+        const notification = document.querySelector('#notification');
+        
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            document.querySelector('.station-upload-loader').style.display="block";
+            const formData = new FormData(form);
+            const response = await fetch(form.action, {
+                method: 'POST',
+                body: formData
+            });
+            const data = await response.json();
+
+            notification.innerText = data.message;
+	    document.querySelector('.station-upload-loader').style.display="none";
+            if (data.status === 'success') {
+                notification.classList.add('notification');
+                notification.classList.add('success');
+                notification.classList.remove('error');
+            } else {
+                notification.classList.add('notification');
+                notification.classList.add('error');
+                notification.classList.remove('success');
+            }
+            notification.style.display = 'block';
+        });
+    </script>
+
+{% endblock %}
+{% block extra_script %}
+    <script>
+    </script>
+{% endblock %}
